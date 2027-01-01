@@ -246,6 +246,27 @@
     .text-red { color: var(--red); font-weight: 700; }
     .text-amber { color: var(--amber); font-weight: 700; }
 
+    /* Dual-currency USD sub-label styling */
+    .usd-sub {
+      display: block;
+      font-size: 0.78em;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kpi-value .usd-sub {
+      font-size: 0.68em;
+      font-weight: 700;
+      color: #0284c7;
+      margin-top: 2px;
+    }
+
+    tfoot .usd-sub {
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
     tfoot td {
       background: var(--primary);
       color: #ffffff;
@@ -357,23 +378,23 @@
     <section class="summary-grid" id="summary-cards" aria-label="Financial summary">
       <div class="kpi-card income">
         <div class="kpi-label">Total Base Salary</div>
-        <div class="kpi-value" id="kpi-salary">HTG 720,000.00</div>
-        <div class="kpi-sub" id="kpi-salary-sub">24 months × HTG 30,000.00</div>
+        <div class="kpi-value" id="kpi-salary">HTG 720,000.00<span class="usd-sub">(USD $7,200.00)</span></div>
+        <div class="kpi-sub" id="kpi-salary-sub">24 months × HTG 30,000.00 (USD $300.00)</div>
       </div>
       <div class="kpi-card bonus">
         <div class="kpi-label">Total Bonus (December)</div>
-        <div class="kpi-value" id="kpi-bonus">HTG 60,000.00</div>
-        <div class="kpi-sub" id="kpi-bonus-sub">2 annual bonuses × HTG 30,000.00</div>
+        <div class="kpi-value" id="kpi-bonus">HTG 60,000.00<span class="usd-sub">(USD $600.00)</span></div>
+        <div class="kpi-sub" id="kpi-bonus-sub">2 annual bonuses × HTG 30,000.00 (USD $300.00)</div>
       </div>
       <div class="kpi-card expense">
-        <div class="kpi-label">Total Food Expenses</div>
-        <div class="kpi-value" id="kpi-expense">HTG 240,000.00</div>
-        <div class="kpi-sub" id="kpi-expense-sub">24 months × HTG 10,000.00</div>
+        <div class="kpi-label">Total Office Supplies Expenses</div>
+        <div class="kpi-value" id="kpi-expense">HTG 240,000.00<span class="usd-sub">(USD $2,400.00)</span></div>
+        <div class="kpi-sub" id="kpi-expense-sub">24 months × HTG 10,000.00 (USD $100.00)</div>
       </div>
       <div class="kpi-card net">
-        <div class="kpi-label">Net Savings (After Food)</div>
-        <div class="kpi-value" id="kpi-net">HTG 540,000.00</div>
-        <div class="kpi-sub" id="kpi-net-sub">Gross Income: HTG 780,000.00</div>
+        <div class="kpi-label">Net Savings (After Office Supplies)</div>
+        <div class="kpi-value" id="kpi-net">HTG 540,000.00<span class="usd-sub">(USD $5,400.00)</span></div>
+        <div class="kpi-sub" id="kpi-net-sub">Gross Income: HTG 780,000.00 (USD $7,800.00)</div>
       </div>
     </section>
 
@@ -384,12 +405,12 @@
           <tr>
             <th>Pay Date</th>
             <th>Month / Year</th>
-            <th class="num">Salary (HTG)</th>
-            <th class="num">Bonus (HTG)</th>
-            <th class="num">Total Income (HTG)</th>
-            <th class="num">Food Expense (HTG)</th>
-            <th class="num">Net Balance (HTG)</th>
-            <th class="num">Cumulative Savings (HTG)</th>
+            <th class="num">Salary (HTG / USD)</th>
+            <th class="num">Bonus (HTG / USD)</th>
+            <th class="num">Total Income (HTG / USD)</th>
+            <th class="num">Office Supplies Expense (HTG / USD)</th>
+            <th class="num">Net Balance (HTG / USD)</th>
+            <th class="num">Cumulative Savings (HTG / USD)</th>
           </tr>
         </thead>
         <tbody id="ledger-body"></tbody>
@@ -401,9 +422,10 @@
     <div class="notes-box">
       <strong>Accounting Notes:</strong>
       <ul>
-        <li>Regular monthly salary is <strong>HTG 30,000.00</strong>, paid on the <strong>30th of each month</strong>. Because February 2025 and February 2026 only have 28 days, February payday is recorded as <strong>Feb 28</strong> (closest month-end date).</li>
-        <li>Annual bonus is <strong>HTG 30,000.00</strong> (13th-month bonus), paid in <strong>December</strong> on the 30th (Dec 30, 2025 and Dec 30, 2026).</li>
-        <li>Monthly food expense is fixed at <strong>HTG 10,000.00</strong> per month.</li>
+        <li><strong>Exchange Rate:</strong> All USD equivalents are calculated using the fixed rate of <strong>USD 1.00 = HTG 100.00</strong> (USD = HTG ÷ 100).</li>
+        <li>Regular monthly salary is <strong>HTG 30,000.00 (USD $300.00)</strong>, paid on the <strong>30th of each month</strong>. Because February 2025 and February 2026 only have 28 days, February payday is recorded as <strong>Feb 28</strong> (closest month-end date).</li>
+        <li>Annual bonus is <strong>HTG 30,000.00 (USD $300.00)</strong> (13th-month bonus), paid in <strong>December</strong> on the 30th (Dec 30, 2025 and Dec 30, 2026).</li>
+        <li>Monthly <strong>Office Supplies</strong> expense is fixed at <strong>HTG 10,000.00 (USD $100.00)</strong> per month.</li>
       </ul>
     </div>
 
@@ -425,8 +447,9 @@
           "July", "August", "September", "October", "November", "December"
         ];
         const YEARS = [2025, 2026];
+        const EXCHANGE_RATE = 100; // USD 1.00 = HTG 100.00
         const MONTHLY_SALARY = 30000;
-        const MONTHLY_FOOD = 10000;
+        const MONTHLY_OFFICE_SUPPLIES = 10000;
         const ANNUAL_BONUS = 30000;
 
         // Helper to format amounts in Haitian Gourdes (HTG)
@@ -436,6 +459,19 @@
             maximumFractionDigits: 2
           });
 
+        // Helper to format amounts in US Dollars (USD)
+        const formatUSD = (htgVal) =>
+          "USD $" + (htgVal / EXCHANGE_RATE).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+
+        // Helper to render stacked HTG + USD cell markup
+        const formatDual = (htgVal, isBold = false) => {
+          const main = isBold ? `<strong>${formatHTG(htgVal)}</strong>` : formatHTG(htgVal);
+          return `${main}<span class="usd-sub">(${formatUSD(htgVal)})</span>`;
+        };
+
         // Build complete 24-month dataset (2025–2026)
         const rows = [];
         YEARS.forEach((year) => {
@@ -443,7 +479,7 @@
             const day = idx === 1 ? "28" : "30"; // Feb 28 in 2025 & 2026
             const bonus = idx === 11 ? ANNUAL_BONUS : 0; // December 13th-month bonus
             const totalIncome = MONTHLY_SALARY + bonus;
-            const net = totalIncome - MONTHLY_FOOD;
+            const net = totalIncome - MONTHLY_OFFICE_SUPPLIES;
             rows.push({
               year,
               month,
@@ -451,7 +487,7 @@
               salary: MONTHLY_SALARY,
               bonus,
               totalIncome,
-              food: MONTHLY_FOOD,
+              officeSupplies: MONTHLY_OFFICE_SUPPLIES,
               net
             });
           });
@@ -472,7 +508,7 @@
           let sumSalary = 0;
           let sumBonus = 0;
           let sumIncome = 0;
-          let sumFood = 0;
+          let sumOfficeSupplies = 0;
           let sumNet = 0;
           let cumulative = 0;
           let currentYear = null;
@@ -486,6 +522,55 @@
               banner.innerHTML = `<td colspan="8">Fiscal Year ${r.year}</td>`;
               tbody.appendChild(banner);
             }
+
+            sumSalary += r.salary;
+            sumBonus += r.bonus;
+            sumIncome += r.totalIncome;
+            sumOfficeSupplies += r.officeSupplies;
+            sumNet += r.net;
+            cumulative += r.net;
+
+            const tr = document.createElement("tr");
+            if (r.bonus > 0) tr.className = "bonus-row";
+
+            tr.innerHTML = `
+              <td>${r.payDate}</td>
+              <td>${r.month} ${r.year}${r.bonus > 0 ? '<span class="badge-bonus">+ Bonus</span>' : ""}</td>
+              <td class="num">${formatDual(r.salary)}</td>
+              <td class="num ${r.bonus > 0 ? "text-amber" : ""}">${formatDual(r.bonus)}</td>
+              <td class="num text-green">${formatDual(r.totalIncome)}</td>
+              <td class="num text-red">${formatDual(r.officeSupplies)}</td>
+              <td class="num">${formatDual(r.net)}</td>
+              <td class="num">${formatDual(cumulative, true)}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          // Populate table totals footer with dual HTG + USD amounts
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="2">TOTAL (${filter === "all" ? "2025–2026" : filter})</td>
+              <td class="num">${formatDual(sumSalary)}</td>
+              <td class="num">${formatDual(sumBonus)}</td>
+              <td class="num">${formatDual(sumIncome)}</td>
+              <td class="num">${formatDual(sumOfficeSupplies)}</td>
+              <td class="num">${formatDual(sumNet)}</td>
+              <td class="num">${formatDual(cumulative)}</td>
+            </tr>
+          `;
+
+          // Update KPI Summary Cards dynamically with both HTG and USD
+          const monthsCount = filtered.length;
+          const bonusCount = filtered.filter((r) => r.bonus > 0).length;
+          document.getElementById("kpi-salary").innerHTML = formatDual(sumSalary);
+          document.getElementById("kpi-salary-sub").textContent = `${monthsCount} months × HTG 30,000.00 (USD $300.00)`;
+          document.getElementById("kpi-bonus").innerHTML = formatDual(sumBonus);
+          document.getElementById("kpi-bonus-sub").textContent = `${bonusCount} annual bonus${bonusCount > 1 ? "es" : ""} × HTG 30,000.00 (USD $300.00)`;
+          document.getElementById("kpi-expense").innerHTML = formatDual(sumOfficeSupplies);
+          document.getElementById("kpi-expense-sub").textContent = `${monthsCount} months × HTG 10,000.00 (USD $100.00)`;
+          document.getElementById("kpi-net").innerHTML = formatDual(sumNet);
+          document.getElementById("kpi-net-sub").textContent = `Gross Income: ${formatHTG(sumIncome)} (${formatUSD(sumIncome)})`;
+        }
 
             sumSalary += r.salary;
             sumBonus += r.bonus;
