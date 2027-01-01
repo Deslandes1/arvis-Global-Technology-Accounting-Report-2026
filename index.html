@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis Global Technology Accounting Report — built by Gesner Deslandes Software Deveopper</title>
+  <!-- Load Tailwind CSS for responsive layout helpers -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Design Tokens matching the requested color palette */
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f2942;
+      --accent: #0ea5e9;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Typography: Calibri 19px as specified */
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      font-size: 19px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .report-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    /* Navy Header */
+    .report-header {
+      background: linear-gradient(135deg, var(--primary), #1e4b75);
+      color: #ffffff;
+      padding: 26px 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .report-header h1 {
+      margin: 0;
+      font-size: 1.55em;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .report-header p {
+      margin: 6px 0 0;
+      font-size: 0.9em;
+      opacity: 0.92;
+    }
+
+    /* Filter & Action Controls Bar */
+    .controls-bar {
+      padding: 16px 30px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn,
+    .btn-print {
+      font-family: inherit;
+      font-size: 0.85em;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .filter-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(15, 41, 66, 0.2);
+    }
+
+    .btn-print {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .btn-print:hover {
+      background: #047857;
+    }
+
+    /* KPI Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 24px 30px;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 41, 66, 0.06);
+    }
+
+    .kpi-card.income { border-left-color: var(--green); }
+    .kpi-card.bonus { border-left-color: var(--amber); }
+    .kpi-card.expense { border-left-color: var(--red); }
+    .kpi-card.net { border-left-color: var(--primary); }
+
+    .kpi-label {
+      font-size: 0.78em;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.25em;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.75em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Ledger Table */
+    .table-wrap {
+      padding: 0 30px 26px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86em;
+      min-width: 780px;
+    }
+
+    thead th {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 14px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num,
+    tfoot td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    tbody tr.year-banner td {
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-weight: 700;
+      font-size: 0.96em;
+      padding: 10px 14px;
+      border-top: 2px solid #7dd3fc;
+      border-bottom: 1px solid #7dd3fc;
+    }
+
+    tbody tr.bonus-row {
+      background: #fffbeb !important;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-bonus {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 0.74em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .text-green { color: var(--green); font-weight: 700; }
+    .text-red { color: var(--red); font-weight: 700; }
+    .text-amber { color: var(--amber); font-weight: 700; }
+
+    tfoot td {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 13px 14px;
+      font-size: 0.95em;
+    }
+
+    /* Notes Section */
+    .notes-box {
+      margin: 0 30px 24px;
+      padding: 16px 20px;
+      background: #f1f5f9;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.85em;
+      color: #334155;
+    }
+
+    .notes-box ul {
+      margin: 8px 0 0;
+      padding-left: 22px;
+      list-style-type: disc;
+    }
+
+    .notes-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Footer */
+    .report-footer {
+      text-align: center;
+      padding: 16px 24px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 0.8em;
+      color: var(--muted);
+    }
+
+    /* Responsive adjustments for mobile screens */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+        font-size: 16px;
+      }
+      .report-header,
+      .controls-bar,
+      .summary-grid,
+      .table-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .notes-box {
+        margin-left: 16px;
+        margin-right: 16px;
+      }
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 13px;
+      }
+      .report-container {
+        box-shadow: none;
+        border: none;
+      }
+      .controls-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="report-container">
+    <!-- Report Header -->
+    <header class="report-header">
+      <div>
+        <h1>Jarvis Global Technology Accounting Report</h1>
+        <p>built by Gesner Deslandes Software Deveopper</p>
+        <p>Contact Info: (509)-47385663 | Email: deslandes78@gmail.com</p>
+        <p>
+          Jarvis Website:
+          <a href="https://deslandes1.github.io/" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-white underline font-bold transition-colors">
+            https://deslandes1.github.io/
+          </a>
+        </p>
+      </div>
+      <div class="text-left sm:text-right text-sm leading-relaxed">
+        <div><strong>Period:</strong> Jan 30, 2025 – Dec 30, 2026</div>
+        <div><strong>Payday:</strong> 30th of Each Month</div>
+        <div><strong>Report Date:</strong> January 1, 2027</div>
+      </div>
+    </header>
+
+    <!-- Year Filter & Print Controls -->
+    <div class="controls-bar">
+      <div class="btn-group" role="group" aria-label="Filter report by year">
+        <button type="button" class="filter-btn active" data-filter="all">All (2025–2026)</button>
+        <button type="button" class="filter-btn" data-filter="2025">Year 2025</button>
+        <button type="button" class="filter-btn" data-filter="2026">Year 2026</button>
+      </div>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <!-- 4 Dynamic KPI Summary Cards -->
+    <section class="summary-grid" id="summary-cards" aria-label="Financial summary">
+      <div class="kpi-card income">
+        <div class="kpi-label">Total Base Salary</div>
+        <div class="kpi-value" id="kpi-salary">HTG 720,000.00</div>
+        <div class="kpi-sub" id="kpi-salary-sub">24 months × HTG 30,000.00</div>
+      </div>
+      <div class="kpi-card bonus">
+        <div class="kpi-label">Total Bonus (December)</div>
+        <div class="kpi-value" id="kpi-bonus">HTG 60,000.00</div>
+        <div class="kpi-sub" id="kpi-bonus-sub">2 annual bonuses × HTG 30,000.00</div>
+      </div>
+      <div class="kpi-card expense">
+        <div class="kpi-label">Total Food Expenses</div>
+        <div class="kpi-value" id="kpi-expense">HTG 240,000.00</div>
+        <div class="kpi-sub" id="kpi-expense-sub">24 months × HTG 10,000.00</div>
+      </div>
+      <div class="kpi-card net">
+        <div class="kpi-label">Net Savings (After Food)</div>
+        <div class="kpi-value" id="kpi-net">HTG 540,000.00</div>
+        <div class="kpi-sub" id="kpi-net-sub">Gross Income: HTG 780,000.00</div>
+      </div>
+    </section>
+
+    <!-- Full Accounting Ledger Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pay Date</th>
+            <th>Month / Year</th>
+            <th class="num">Salary (HTG)</th>
+            <th class="num">Bonus (HTG)</th>
+            <th class="num">Total Income (HTG)</th>
+            <th class="num">Food Expense (HTG)</th>
+            <th class="num">Net Balance (HTG)</th>
+            <th class="num">Cumulative Savings (HTG)</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-body"></tbody>
+        <tfoot id="ledger-foot"></tfoot>
+      </table>
+    </div>
+
+    <!-- Accounting Notes -->
+    <div class="notes-box">
+      <strong>Accounting Notes:</strong>
+      <ul>
+        <li>Regular monthly salary is <strong>HTG 30,000.00</strong>, paid on the <strong>30th of each month</strong>. Because February 2025 and February 2026 only have 28 days, February payday is recorded as <strong>Feb 28</strong> (closest month-end date).</li>
+        <li>Annual bonus is <strong>HTG 30,000.00</strong> (13th-month bonus), paid in <strong>December</strong> on the 30th (Dec 30, 2025 and Dec 30, 2026).</li>
+        <li>Monthly food expense is fixed at <strong>HTG 10,000.00</strong> per month.</li>
+      </ul>
+    </div>
+
+    <!-- Footer Attribution -->
+    <footer class="report-footer">
+      <strong>Jarvis Global Technology Accounting Report</strong> · built by Gesner Deslandes Software Deveopper | Contact Info: (509)-47385663 | Email: deslandes78@gmail.com |
+      Jarvis Website:
+      <a href="https://deslandes1.github.io/" target="_blank" rel="noopener noreferrer" class="text-sky-700 hover:text-sky-900 underline font-bold">
+        https://deslandes1.github.io/
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        const MONTHS = [
+          "January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"
+        ];
+        const YEARS = [2025, 2026];
+        const MONTHLY_SALARY = 30000;
+        const MONTHLY_FOOD = 10000;
+        const ANNUAL_BONUS = 30000;
+
+        // Helper to format amounts in Haitian Gourdes (HTG)
+        const formatHTG = (val) =>
+          "HTG " + val.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+
+        // Build complete 24-month dataset (2025–2026)
+        const rows = [];
+        YEARS.forEach((year) => {
+          MONTHS.forEach((month, idx) => {
+            const day = idx === 1 ? "28" : "30"; // Feb 28 in 2025 & 2026
+            const bonus = idx === 11 ? ANNUAL_BONUS : 0; // December 13th-month bonus
+            const totalIncome = MONTHLY_SALARY + bonus;
+            const net = totalIncome - MONTHLY_FOOD;
+            rows.push({
+              year,
+              month,
+              payDate: `${month.slice(0, 3)} ${day}, ${year}`,
+              salary: MONTHLY_SALARY,
+              bonus,
+              totalIncome,
+              food: MONTHLY_FOOD,
+              net
+            });
+          });
+        });
+
+        const tbody = document.getElementById("ledger-body");
+        const tfoot = document.getElementById("ledger-foot");
+
+        // Render table rows, footer totals, and KPI cards based on selected filter
+        function renderReport(filter) {
+          const filtered =
+            filter === "all"
+              ? rows
+              : rows.filter((r) => String(r.year) === filter);
+
+          tbody.innerHTML = "";
+
+          let sumSalary = 0;
+          let sumBonus = 0;
+          let sumIncome = 0;
+          let sumFood = 0;
+          let sumNet = 0;
+          let cumulative = 0;
+          let currentYear = null;
+
+          filtered.forEach((r) => {
+            // Insert Fiscal Year banner row when the year changes
+            if (r.year !== currentYear) {
+              currentYear = r.year;
+              const banner = document.createElement("tr");
+              banner.className = "year-banner";
+              banner.innerHTML = `<td colspan="8">Fiscal Year ${r.year}</td>`;
+              tbody.appendChild(banner);
+            }
+
+            sumSalary += r.salary;
+            sumBonus += r.bonus;
+            sumIncome += r.totalIncome;
+            sumFood += r.food;
+            sumNet += r.net;
+            cumulative += r.net;
+
+            const tr = document.createElement("tr");
+            if (r.bonus > 0) tr.className = "bonus-row";
+
+            tr.innerHTML = `
+              <td>${r.payDate}</td>
+              <td>${r.month} ${r.year}${r.bonus > 0 ? '<span class="badge-bonus">+ Bonus</span>' : ""}</td>
+              <td class="num">${formatHTG(r.salary)}</td>
+              <td class="num ${r.bonus > 0 ? "text-amber" : ""}">${formatHTG(r.bonus)}</td>
+              <td class="num text-green">${formatHTG(r.totalIncome)}</td>
+              <td class="num text-red">${formatHTG(r.food)}</td>
+              <td class="num">${formatHTG(r.net)}</td>
+              <td class="num"><strong>${formatHTG(cumulative)}</strong></td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          // Populate table totals footer
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="2">TOTAL (${filter === "all" ? "2025–2026" : filter})</td>
+              <td class="num">${formatHTG(sumSalary)}</td>
+              <td class="num">${formatHTG(sumBonus)}</td>
+              <td class="num">${formatHTG(sumIncome)}</td>
+              <td class="num">${formatHTG(sumFood)}</td>
+              <td class="num">${formatHTG(sumNet)}</td>
+              <td class="num">${formatHTG(cumulative)}</td>
+            </tr>
+          `;
+
+          // Update KPI Summary Cards dynamically
+          const monthsCount = filtered.length;
+          const bonusCount = filtered.filter((r) => r.bonus > 0).length;
+          document.getElementById("kpi-salary").textContent = formatHTG(sumSalary);
+          document.getElementById("kpi-salary-sub").textContent = `${monthsCount} months × HTG 30,000.00`;
+          document.getElementById("kpi-bonus").textContent = formatHTG(sumBonus);
+          document.getElementById("kpi-bonus-sub").textContent = `${bonusCount} annual bonus${bonusCount > 1 ? "es" : ""} × HTG 30,000.00`;
+          document.getElementById("kpi-expense").textContent = formatHTG(sumFood);
+          document.getElementById("kpi-expense-sub").textContent = `${monthsCount} months × HTG 10,000.00`;
+          document.getElementById("kpi-net").textContent = formatHTG(sumNet);
+          document.getElementById("kpi-net-sub").textContent = `Gross Income: ${formatHTG(sumIncome)}`;
+        }
+
+        // Attach click handlers to year filter buttons
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderReport(btn.dataset.filter);
+          });
+        });
+
+        // Initial render showing All (2025–2026)
+        renderReport("all");
+      } catch (err) {
+        console.error("Failed to render accounting report:", err);
+      }
+    })();
+  </script>
+</body>
+</html>
